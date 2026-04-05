@@ -1,16 +1,61 @@
-# React + Vite
+# 🌆 Delhi Tour Guide – Smart Explorer
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An interactive and AI-powered Delhi tourism web app that helps users explore the city with smart routing, curated recommendations, and immersive UI.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🚀 Features
 
-## React Compiler
+* 🗺️ Mini Explorer (In-project routing)
+* 🔍 Smart search with autocomplete (Zomato-style UI)
+* 📍 Popular places: Red Fort, India Gate, Lotus Temple, etc.
+* 🧠 AI-based itinerary planner (coming soon)
+* 🎨 Premium dark UI with animations
+* 📱 Responsive design
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## 🛠️ Tech Stack
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+* Frontend: React + Tailwind CSS
+* Maps: Mapbox GL JS
+* Animations: Framer Motion
+* Backend (optional): Python / Flask
+
+---
+
+## 📸 Preview
+
+(Add screenshots here)
+
+---
+
+## ⚙️ Setup Instructions
+
+```bash
+git clone https://github.com/YOUR_USERNAME/delhi-tour-guide.git
+cd delhi-tour-guide
+npm install
+npm run dev
+```
+
+---
+
+## 🌟 Future Improvements
+
+* AI chatbot for travel queries
+* Live crowd & weather data
+* Metro route integration
+* Voice-based search
+
+---
+
+## 🤝 Contributing
+
+Pull requests are welcome!
+
+---
+
+## 📜 License
+
+MIT License
