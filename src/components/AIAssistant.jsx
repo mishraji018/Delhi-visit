@@ -5,7 +5,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai"
 
 // ⚠️ PASTE YOUR GOOGLE AI STUDIO API KEY HERE
 // Get it free from: https://aistudio.google.com/
-const GEMINI_API_KEY = "AIzaSyAgxNTXbLeNwz0WEC9f5sW7kDWYb5BcSAs"
+// const GEMINI_API_KEY = "AIzaSyAgxNTXbLeNwz0WEC9f5sW7kDWYb5BcSAs"
 
 const knowledgeBase = {
   greetings: ["hi", "hello", "namaste", "hey", "hola", "namaskar"],

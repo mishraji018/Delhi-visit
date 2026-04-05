@@ -94,7 +94,7 @@ const landmarks = [
     metro: "Qutub Minar", 
     icon: History, 
     mood: 'History',
-    image: 'https://images.unsplash.com/photo-1544013584-635293756f70?auto=format&fit=crop&w=1200&q=80',
+    image: '/landmarks/qutub_minar.png',
     lat: 28.5244,
     lng: 77.1855,
     details: {
@@ -121,7 +121,7 @@ const landmarks = [
     metro: "JLN Stadium", 
     icon: History, 
     mood: 'History',
-    image: 'https://images.unsplash.com/photo-1548013146-72479768bbaa?auto=format&fit=crop&w=1200&q=80',
+    image: '/landmarks/humayun_tomb.png',
     lat: 28.5933,
     lng: 77.2507,
     details: {
@@ -338,7 +338,7 @@ const landmarks = [
     metro: "Vidhan Sabha",
     icon: Utensils,
     mood: 'Spiritual',
-    image: 'https://images.unsplash.com/photo-1541600108535-4ae03673c79a?auto=format&fit=crop&w=1200&q=80',
+    image: '/landmarks/majnu_ka_tilla.png',
     lat: 28.7032,
     lng: 77.2268,
     details: {
@@ -366,7 +366,7 @@ const landmarks = [
     metro: "JLN Stadium",
     icon: Trees,
     mood: 'Solo',
-    image: 'https://images.unsplash.com/photo-1585123334904-123456789012?auto=format&fit=crop&w=1200&q=80',
+    image: '/landmarks/sunder_nursery.png',
     lat: 28.5956,
     lng: 77.2312,
     details: {
