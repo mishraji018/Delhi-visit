@@ -1,13 +1,18 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap');
 @import "tailwindcss";
 
 @layer base {
   body {
-    @apply bg-[#0f172a] text-slate-100 overflow-x-hidden;
-    font-family: 'Inter', sans-serif;
-    background-image: linear-gradient(rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.9)), url('/hero-bg.png');
+    @apply bg-[#080d1a] text-slate-100 overflow-x-hidden;
+    font-family: 'Noto Sans', sans-serif;
+    background-image: linear-gradient(rgba(8, 13, 26, 0.95), rgba(8, 13, 26, 0.95)), url('/hero-bg.png');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
+  }
+  
+  h1, h2, h3, h4, h5, h6, .playfair {
+    font-family: 'Playfair Display', serif;
   }
 }
 
@@ -17,7 +22,7 @@
   }
   
   .btn-water {
-    @apply relative overflow-hidden px-8 py-3 rounded-[30%_70%_70%_30%_/_30%_30%_70%_70%] bg-indigo-500 text-white font-semibold transition-all duration-500 hover:rounded-full hover:bg-indigo-600 hover:-translate-y-1 shadow-lg shadow-indigo-500/30 active:scale-95 flex items-center gap-2;
+    @apply relative overflow-hidden px-8 py-3 rounded-[30%_70%_70%_30%_/_30%_30%_70%_70%] bg-[#4a6aff] text-white font-semibold transition-all duration-500 hover:rounded-full hover:bg-indigo-600 hover:-translate-y-1 shadow-lg shadow-[#4a6aff]/30 active:scale-95 flex items-center gap-2;
   }
 }
 
@@ -30,4 +35,11 @@
 }
 ::-webkit-scrollbar-thumb {
   @apply bg-indigo-500/50 rounded-full hover:bg-indigo-500;
+}
+
+/* Map CSS Fix */
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+  z-index: 0;
 }

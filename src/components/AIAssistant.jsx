@@ -1,198 +1,354 @@
-import React, { useState, useEffect, useRef } from 'react'
-import { MessageSquare, Send, X, Bot, User, Sparkles } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { GoogleGenerativeAI } from "@google/generative-ai"
+import React, { useState, useRef, useEffect } from 'react';
 
-// ⚠️ PASTE YOUR GOOGLE AI STUDIO API KEY HERE
-// Get it free from: https://aistudio.google.com/
-// const GEMINI_API_KEY = "AIzaSyAgxNTXbLeNwz0WEC9f5sW7kDWYb5BcSAs"
+export default function AIAssistant() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [input, setInput] = useState("");
+  const [messages, setMessages] = useState([]);
+  const [isTyping, setIsTyping] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const messagesEndRef = useRef(null);
 
-const knowledgeBase = {
-  greetings: ["hi", "hello", "namaste", "hey", "hola", "namaskar"],
-  costs: ["cost", "price", "budget", "money", "how much", "kharch", "paisa"],
-  places: ["place", "visit", "see", "landmark", "attraction", "humayun", "jama masjid", "lodhi", "haus khas", "jantar mantar", "dilli haat", "red fort", "india gate", "jagah"],
-  temples: ["temple", "spiritual", "god", "worship", "peace", "akshardham", "lotus", "mandir"],
-  food: ["food", "eat", "hungry", "restaurant", "street food", "dilli haat", "paratha", "momos", "khana"],
-  transport: ["metro", "auto", "taxi", "bus", "travel", "cab", "rasta"]
-}
-
-const responses = {
-  greetings: "Namaste! Main aapka Delhi Elite AI Guide hoon. Bataiye, aaj kahan ghumne ka plan hai?",
-  costs: "Delhi har budget ke liye fit hai! ₹1,500/day se lekar ₹20,000+ tak ke elite options hain. Aap mera 'Safarnama' check karein, wahan budget ka pura haal mil jayega!",
-  places: "Delhi ki har gali ek kahani hai. History ke liye Red Fort, chill karne ke liye Haus Khans, aur sunset ke liye India Gate best hain. Kuch specific janna hai?",
-  temples: "Sukoon chahiye toh Lotus Temple jayein, aur agar grand architecture dekhna hai toh Akshardham bilkul miss mat karna.",
-  food: "Chandni Chowk ke paranthe aur momos dilli ki jaan hain! Agar sab kuch ek jagah chahiye toh Dilli Haat zaroor jayein.",
-  transport: "Delhi Metro sabse best aur fast hai. Agar premium feel chahiye toh Uber Premier ya private car book kar sakte hain.",
-  default: "Main abhi Dilli ke har kone ke baare mein seekh raha hoon! Aap mujhse khana, budget, ya ghumne ki jagaho ke baare mein puch sakte hain."
-}
-
-const AIAssistant = ({ landmarks = [], isOpen: externalOpen, setIsOpen: setExternalOpen }) => {
-  const [internalOpen, setInternalOpen] = useState(false)
-  const isOpen = externalOpen !== undefined ? externalOpen : internalOpen
-  const setIsOpen = setExternalOpen !== undefined ? setExternalOpen : setInternalOpen
-  const [input, setInput] = useState('')
-  const [isTyping, setIsTyping] = useState(false)
-  const [messages, setMessages] = useState(() => {
-    const saved = localStorage.getItem('delhi_chat')
-    return saved ? JSON.parse(saved) : [{ role: 'bot', text: responses.greetings }]
-  })
-  const endOfMessagesRef = useRef(null)
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
 
   useEffect(() => {
-    localStorage.setItem('delhi_chat', JSON.stringify(messages))
-    endOfMessagesRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages])
+    scrollToBottom();
+  }, [messages, isTyping, isOpen]);
 
-  const generateGeminiResponse = async (userQuery) => {
-    if (!GEMINI_API_KEY || GEMINI_API_KEY === "PASTE_YOUR_KEY_HERE") {
-      return null // Fallback to local logic
-    }
+  const handleSend = async (e) => {
+    if (e) e.preventDefault();
+    if (!input.trim()) return;
+    
+    const userMessage = { role: "user", content: input };
+    setMessages((prev) => [...prev, userMessage]);
+    setInput("");
+    setIsTyping(true);
 
     try {
-      const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${import.meta.env.VITE_GEMINI_API_KEY}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{text: "You are an expert Delhi travel guide. Answer only Delhi-related travel questions — places, food, metro, culture, hidden gems, best times to visit. Keep answers short, friendly, and in Hinglish (mix of Hindi and English)."}]
+          },
+          contents: [...messages, userMessage].map(m => ({
+            role: m.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: m.content }]
+          }))
+        })
+      });
 
-      const contextData = landmarks.map(l => ({
-        name: l.name,
-        metro: l.metro,
-        route: l.details?.metroRoute?.detail,
-        exit: l.details?.metroRoute?.exit,
-        line: l.details?.metroRoute?.line
-      }));
-
-      const prompt = `
-        System Instructions:
-        You are 'Aapka AI Guide', a premium, friendly, and street-smart Delhi travel assistant.
-        Speak in conversational Hinglish (Hindi + English). 
-        You have direct knowledge of these 16 landmarks in Delhi: ${JSON.stringify(contextData)}.
-        
-        Rules:
-        1. If someone asks for a route to a landmark, use the exact 'metro' and 'route' info from the data provided.
-        2. Be helpful, specific, and "Dilliwala" (e.g., mention shared autos, rickshaw rates).
-        3. If the user asks about something outside Delhi or generic, answer politely as a guide.
-        4. Keep responses punchy and short (within 3-4 lines).
-        
-        User Query: "${userQuery}"
-      `;
-
-      const result = await model.generateContent(prompt);
-      return result.response.text();
-    } catch (error) {
-      console.error("Gemini Error:", error);
-      return null;
-    }
-  }
-
-  const handleSend = async () => {
-    if (!input.trim()) return
-
-    const userText = input
-    const userMessage = { role: 'user', text: userText }
-    setMessages(prev => [...prev, userMessage])
-    setInput('')
-    setIsTyping(true)
-
-    // Try Gemini First
-    const aiResponse = await generateGeminiResponse(userText)
-
-    if (aiResponse) {
-      setMessages(prev => [...prev, { role: 'bot', text: aiResponse }])
-      setIsTyping(false)
-    } else {
-      // Fallback to Local Logic
-      const query = userText.toLowerCase()
-      let botResponse = responses.default
-
-      for (const [key, keywords] of Object.entries(knowledgeBase)) {
-        if (keywords.some(k => query.includes(k))) {
-          botResponse = responses[key]
-          break
-        }
+      const data = await response.json();
+      
+      if (data.candidates && data.candidates.length > 0) {
+        setMessages((prev) => [...prev, { role: "assistant", content: data.candidates[0].content.parts[0].text }]);
+      } else {
+        setMessages((prev) => [...prev, { role: "assistant", content: "Arey yaar, kuch samajh nahi aaya. Phir se try karo!" }]);
       }
-
-      setTimeout(() => {
-        setMessages(prev => [...prev, { role: 'bot', text: botResponse }])
-        setIsTyping(false)
-      }, 600)
+    } catch (error) {
+      console.error(error);
+      setMessages((prev) => [...prev, { role: "assistant", content: "Connection mein dikkat hai. Thodi der baad try karna!" }]);
+    } finally {
+      setIsTyping(false);
     }
-  }
+  };
+
+  const floatingBarStyle = {
+    ...styles.floatingBar,
+    boxShadow: isFocused ? '0 0 15px rgba(0, 201, 167, 0.4)' : '0 4px 20px rgba(0,0,0,0.5)',
+    borderColor: isFocused ? '#00c9a7' : '#1f1f3a',
+  };
 
   return (
-    <div className="fixed bottom-8 right-8 z-[100]">
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="glass w-[350px] h-[550px] rounded-[40px] overflow-hidden flex flex-col mb-6 shadow-2xl border-indigo-500/30"
-          >
-            {/* Header */}
-            <div className="bg-indigo-600 p-6 flex justify-between items-center text-white">
-              <div className="flex items-center gap-3">
-                <div className="bg-white/20 p-2 rounded-xl">
-                  <Bot size={24} />
-                </div>
-                <div>
-                  <h4 className="font-black text-sm uppercase tracking-tight">Aapka AI Guide</h4>
-                  <p className="text-[10px] opacity-80 font-bold uppercase tracking-widest">Powered by Gemini</p>
-                </div>
+    <>
+      <div style={styles.spacer} />
+      
+      {isOpen && (
+        <div style={styles.modalOverlay} onClick={(e) => { if (e.target === e.currentTarget) setIsOpen(false); }}>
+          <div style={styles.modalContent}>
+            <div style={styles.modalHeader}>
+              <div style={styles.headerLeft}>
+                <span style={styles.headerIcon}>✨</span>
+                <h3 style={styles.headerTitle}>Delhi AI Guide</h3>
               </div>
-              <button onClick={() => setIsOpen(false)} className="hover:bg-white/10 p-2 rounded-xl transition-all">
-                <X size={20} />
-              </button>
+              <button style={styles.closeBtn} onClick={() => setIsOpen(false)}>✕</button>
             </div>
-
-            {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-4">
+            
+            <div style={styles.chatArea}>
+              {messages.length === 0 && (
+                <div style={styles.emptyState}>
+                  <p style={styles.emptyTitle}>Kaho, kya dikhau Dilli mein?</p>
+                  <p style={styles.emptySub}>Places, food, routes ya hidden gems...</p>
+                </div>
+              )}
               {messages.map((m, i) => (
-                <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[85%] p-4 rounded-3xl text-sm leading-relaxed ${m.role === 'user' ? 'bg-indigo-500 text-white rounded-tr-none shadow-lg' : 'bg-white/10 text-slate-200 rounded-tl-none border border-white/5'}`}>
-                    {m.text}
+                <div key={i} style={m.role === 'user' ? styles.messageUserContainer : styles.messageBotContainer}>
+                  <div style={m.role === 'user' ? styles.messageUser : styles.messageBot}>
+                    {m.content}
                   </div>
                 </div>
               ))}
               {isTyping && (
-                <div className="flex justify-start">
-                  <div className="bg-white/5 px-4 py-2 rounded-2xl animate-pulse text-indigo-400 text-xs font-bold tracking-widest">
-                    AI Soch raha hai...
+                <div style={styles.messageBotContainer}>
+                  <div style={styles.messageBot}>
+                    <span style={styles.typingIndicator}>typing...</span>
                   </div>
                 </div>
               )}
-              <div ref={endOfMessagesRef} />
+              <div ref={messagesEndRef} />
             </div>
 
-            {/* Input */}
-            <div className="p-6 bg-white/5 border-t border-white/10 flex gap-3">
-              <input
-                type="text"
+            <form style={styles.modalInputArea} onSubmit={handleSend}>
+              <input 
+                type="text" 
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && handleSend()}
-                placeholder="Jo bhi puchna hai, pucho..."
-                className="flex-1 bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm focus:outline-none focus:border-indigo-500 transition-all placeholder:text-slate-600 text-white"
+                placeholder="Message Dilli AI Guide..."
+                style={styles.modalInput}
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                autoFocus
               />
-              <button 
-                onClick={handleSend} 
-                disabled={isTyping}
-                className={`bg-indigo-500 hover:bg-indigo-600 p-3 rounded-2xl text-white transition-all shadow-lg shadow-indigo-500/20 ${isTyping ? 'opacity-50' : 'opacity-100'}`}
-              >
-                <Send size={20} />
+              <button type="submit" style={styles.modalSendBtn}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
               </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </form>
+          </div>
+        </div>
+      )}
 
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="btn-water !p-5 !rounded-3xl shadow-2xl relative group"
-      >
-        <div className="absolute -top-1 -right-1 bg-indigo-400 w-3 h-3 rounded-full animate-ping" />
-        <MessageSquare size={28} className="group-hover:scale-110 transition-transform" />
-      </button>
-    </div>
-  )
+      {!isOpen && (
+        <div style={styles.floatingContainer}>
+          <div style={floatingBarStyle} onClick={() => setIsOpen(true)}>
+            <div style={styles.iconContainer}>
+              <span style={styles.glowingIcon}>✨</span>
+            </div>
+            <input 
+              type="text"
+              placeholder="Delhi ke baare mein kuch bhi pucho..."
+              style={styles.floatingInput}
+              onFocus={() => setIsFocused(true)}
+              onBlur={() => setIsFocused(false)}
+              readOnly
+            />
+            <button style={styles.floatingSendBtn}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
 }
 
-export default AIAssistant
+const styles = {
+  spacer: {
+    paddingBottom: '80px', // Prevents blocking content
+  },
+  floatingContainer: {
+    position: 'fixed',
+    bottom: '20px',
+    left: '0',
+    right: '0',
+    width: '100%',
+    display: 'flex',
+    justifyContent: 'center',
+    zIndex: 1000,
+    pointerEvents: 'none',
+  },
+  floatingBar: {
+    backgroundColor: '#12122a',
+    borderRadius: '30px',
+    border: '1px solid #1f1f3a',
+    display: 'flex',
+    alignItems: 'center',
+    padding: '8px 12px 8px 16px',
+    cursor: 'pointer',
+    transition: 'all 0.3s ease',
+    pointerEvents: 'auto',
+    width: '90%',
+    maxWidth: '600px',
+  },
+  iconContainer: {
+    marginRight: '12px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  glowingIcon: {
+    fontSize: '20px',
+    textShadow: '0 0 10px #00c9a7',
+  },
+  floatingInput: {
+    flex: 1,
+    backgroundColor: 'transparent',
+    border: 'none',
+    color: '#fff',
+    fontSize: '15px',
+    outline: 'none',
+    cursor: 'pointer',
+  },
+  floatingSendBtn: {
+    backgroundColor: 'transparent',
+    border: 'none',
+    color: '#00c9a7',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '8px',
+    cursor: 'pointer',
+  },
+  modalOverlay: {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    zIndex: 2000,
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'flex-end',
+    animation: 'fadeIn 0.2s ease-out',
+  },
+  modalContent: {
+    backgroundColor: '#12122a',
+    borderTopLeftRadius: '24px',
+    borderTopRightRadius: '24px',
+    borderTop: '1px solid #1f1f3a',
+    height: '75vh',
+    display: 'flex',
+    flexDirection: 'column',
+    animation: 'slideUp 0.3s ease-out',
+    maxWidth: '800px',
+    margin: '0 auto',
+    width: '100%',
+  },
+  modalHeader: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: '20px 24px',
+    borderBottom: '1px solid #1f1f3a',
+  },
+  headerLeft: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px',
+  },
+  headerIcon: {
+    fontSize: '24px',
+    textShadow: '0 0 15px #00c9a7',
+  },
+  headerTitle: {
+    margin: 0,
+    color: '#fff',
+    fontSize: '18px',
+    fontWeight: '700',
+  },
+  closeBtn: {
+    backgroundColor: 'transparent',
+    border: 'none',
+    color: '#a0a0bd',
+    fontSize: '20px',
+    cursor: 'pointer',
+  },
+  chatArea: {
+    flex: 1,
+    overflowY: 'auto',
+    padding: '20px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '16px',
+  },
+  emptyState: {
+    textAlign: 'center',
+    marginTop: 'auto',
+    marginBottom: 'auto',
+  },
+  emptyTitle: {
+    color: '#fff',
+    fontSize: '18px',
+    fontWeight: '600',
+    margin: '0 0 8px 0',
+  },
+  emptySub: {
+    color: '#a0a0bd',
+    fontSize: '14px',
+    margin: 0,
+  },
+  messageUserContainer: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+  },
+  messageUser: {
+    backgroundColor: '#00c9a7',
+    color: '#000',
+    padding: '12px 16px',
+    borderRadius: '18px',
+    borderBottomRightRadius: '4px',
+    maxWidth: '80%',
+    fontSize: '15px',
+    fontWeight: '500',
+  },
+  messageBotContainer: {
+    display: 'flex',
+    justifyContent: 'flex-start',
+  },
+  messageBot: {
+    backgroundColor: '#1a1a36',
+    border: '1px solid #2a2a4a',
+    color: '#fff',
+    padding: '12px 16px',
+    borderRadius: '18px',
+    borderBottomLeftRadius: '4px',
+    maxWidth: '80%',
+    fontSize: '15px',
+    lineHeight: '1.4',
+  },
+  typingIndicator: {
+    color: '#a0a0bd',
+    fontStyle: 'italic',
+    fontSize: '14px',
+  },
+  modalInputArea: {
+    padding: '16px 20px',
+    borderTop: '1px solid #1f1f3a',
+    display: 'flex',
+    gap: '12px',
+    alignItems: 'center',
+  },
+  modalInput: {
+    flex: 1,
+    backgroundColor: '#1a1a36',
+    border: '1px solid #2a2a4a',
+    borderRadius: '24px',
+    padding: '14px 20px',
+    color: '#fff',
+    fontSize: '15px',
+    outline: 'none',
+  },
+  modalSendBtn: {
+    backgroundColor: '#00c9a7',
+    color: '#000',
+    border: 'none',
+    borderRadius: '50%',
+    width: '44px',
+    height: '44px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    cursor: 'pointer',
+    transition: 'transform 0.2s',
+  }
+};

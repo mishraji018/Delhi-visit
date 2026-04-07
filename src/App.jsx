@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { 
   Gem, 
@@ -22,12 +22,15 @@ import AIPlanner from './components/AIPlanner'
 import AIAssistant from './components/AIAssistant'
 import { LandmarkCard, MoodSelector } from './components/ExperienceComponents'
 import MiniMap from './components/MiniMap'
+import MapGuide from './components/MapGuide'
+import Safarnama from './components/Safarnama'
 
 // Initial Experience Categories
 const categories = [
   { id: 'Safar', icon: Compass, label: 'Safar' },
   { id: 'Zayka', icon: Utensils, label: 'Zayka' },
   { id: 'Sukun', icon: Trees, label: 'Sukun' },
+  { id: 'Bazaar', icon: Activity, label: 'Bazaar' },
   { id: 'Stay', icon: Hotel, label: 'Stay' }
 ]
 
@@ -311,7 +314,7 @@ const landmarks = [
     metro: "Chandni Chowk",
     icon: Utensils,
     mood: 'Foodie',
-    image: 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=1200&q=80',
+    image: '/landmarks/paranthe_wali_gali.jpg',
     lat: 28.6558,
     lng: 77.2315,
     details: {
@@ -393,7 +396,7 @@ const landmarks = [
     metro: "Saket",
     icon: Trees,
     mood: 'Romantic',
-    image: 'https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=1200&q=80',
+    image: '/landmarks/garden_five_senses.jpg',
     lat: 28.5141,
     lng: 77.1932,
     details: {
@@ -421,7 +424,7 @@ const landmarks = [
     metro: "Janpath",
     icon: Hotel,
     mood: 'Luxury',
-    image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80',
+    image: '/landmarks/the_imperial.jpg',
     lat: 28.6252,
     lng: 77.2205,
     details: {
@@ -448,7 +451,7 @@ const landmarks = [
     metro: "Janpath",
     icon: Hotel,
     mood: 'Modern',
-    image: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=80',
+    image: '/landmarks/bloomrooms.jpg',
     lat: 28.6248,
     lng: 77.2210,
     details: {
@@ -467,6 +470,197 @@ const landmarks = [
          mode: "Auto or Metro via Kashmere Gate"
       }
     }
+  },
+  // *** NEW PLACES (SUKUN) ***
+  {
+    name: "Gurudwara Bangla Sahib",
+    category: "Sukun",
+    story: "Famous Sikh shrine with a sacred sarovar (pond). Shanti aur sewa ka prateek.",
+    metro: "Patel Chowk",
+    icon: Trees,
+    mood: 'Spiritual',
+    image: '/landmarks/gurudwara_bangla_sahib.jpg',
+    lat: 28.6265,
+    lng: 77.2091,
+    details: {
+      history: "8th Sikh Guru, Guru Har Krishan ji se judi yeh jagah apni healing properties aur bade langar ke liye famous hai.",
+      bestTime: "Early morning ya late night.",
+      tip: "Langar zaroor chakhein aur Sarovar ke paas thodi der baithein.",
+      metroRoute: { station: "Patel Chowk (Yellow)", line: "Yellow", exit: "Gate 2", detail: "Wahan se 10 min ki walk par hai."}
+    }
+  },
+  {
+    name: "ISKCON Temple",
+    category: "Sukun",
+    story: "Beautiful Krishna temple, very popular. Hare Krishna chants se pura mahaul goonjta hai.",
+    metro: "Nehru Place",
+    icon: Trees,
+    mood: 'Spiritual',
+    image: '/landmarks/iskcon_temple.jpg',
+    lat: 28.5562,
+    lng: 77.2536,
+    details: {
+      history: "Lord Krishna ka yeh grand temple 1998 mein bana tha, jahan roz grand aarti aur bhajan kirtan hote hain.",
+      bestTime: "Evening Aarti (7:00 PM).",
+      tip: "Temple ke Govinda's restaurant ka pure veg khana bohot famous hai.",
+      metroRoute: { station: "Nehru Place (Violet)", line: "Violet", exit: "Gate 1", detail: "5 min ki doori par hai."}
+    }
+  },
+  {
+    name: "Birla Mandir",
+    category: "Sukun",
+    story: "Gorgeous white and red marble Laxmi Narayan temple.",
+    metro: "R.K. Ashram Marg",
+    icon: Trees,
+    mood: 'Spiritual',
+    image: '/landmarks/birla_mandir.jpg',
+    lat: 28.6331,
+    lng: 77.1990,
+    details: {
+      history: "1939 mein Mahatma Gandhi ne iska udghatan is shart par kiya tha ki yahan har caste ke log aa sakte hain.",
+      bestTime: "Subah ya sham peaceful darshan ke liye.",
+      tip: "Andar photography mana hai, so enjoy the peace.",
+      metroRoute: { station: "R.K. Ashram Marg (Blue)", line: "Blue", exit: "Gate 2", detail: "Auto leni padegi around 1.5km hai."}
+    }
+  },
+  // *** NEW PLACES (ZAYKA) ***
+  {
+    name: "Karim's (Jama Masjid)",
+    category: "Zayka",
+    story: "Legendary Mughal non-veg food — seekh kabab, nihari ka swad jo aapko sadiyon piche le jayega.",
+    metro: "Jama Masjid",
+    icon: Utensils,
+    mood: 'Foodie',
+    image: '/landmarks/karims.jpg',
+    lat: 28.6493,
+    lng: 77.2323,
+    details: {
+      history: "Mughal Empire ki purani recipes, 1913 se chal raha yeh dhaba aaj duniya bhar mein famous hai.",
+      bestTime: "Dinner (7:00 PM - 9:00 PM).",
+      tip: "Gali bohot chhoti hai! Nihari aur Mutton Burra zaroor khayein.",
+      metroRoute: { station: "Jama Masjid (Violet)", line: "Violet", exit: "Gate 3", detail: "Jama Masjid Gate No 1 ki gali (Gali Kababian)."}
+    }
+  },
+  {
+    name: "Dilli Haat",
+    category: "Zayka",
+    story: "Food from all Indian states in one place! Handicrafts and cultural vibes.",
+    metro: "INA",
+    icon: Utensils,
+    mood: 'Foodie',
+    image: '/landmarks/dilli_haat.jpg',
+    lat: 28.5732,
+    lng: 77.2081,
+    details: {
+      history: "Open air food plaza, jiska theka alag states ke artisians aur cooks ke paas hai.",
+      bestTime: "Sham ke waqt colorful ambience mein.",
+      tip: "Momo (Nagaland stall) aur Kahwa (Kashmir stall) try karein.",
+      metroRoute: { station: "INA (Yellow/Pink)", line: "Yellow/Pink", exit: "Gate 3", detail: "Metro station ke ekdum bahar."}
+    }
+  },
+  {
+    name: "Khan Market & Connaught Place",
+    category: "Zayka",
+    story: "Cafes, restaurants, everything! Dilli ka heart, elite cafes aur premium shopping.",
+    metro: "Khan Market",
+    icon: Activity,
+    mood: 'Modern',
+    image: '/landmarks/connaught_place.jpg',
+    lat: 28.6006,
+    lng: 77.2274,
+    details: {
+      history: "India ke sabse mehenge markets mein se ek, premium cafes aur book stores ka ghar.",
+      bestTime: "Sham 5:00 PM onwards.",
+      tip: "High-end cafes ke saath yahan ki bookstores mein time spend karein.",
+      metroRoute: { station: "Khan Market (Violet)", line: "Violet", exit: "Gate 4", detail: "Saaamne hi market ki entry hai."}
+    }
+  },
+  // *** NEW PLACES (SAFAR) ***
+  {
+    name: "Purana Qila",
+    category: "Safar",
+    story: "Ancient fort with a beautiful lake. Purani Dilli ki kahaniyon ka gawah.",
+    metro: "Supreme Court",
+    icon: History,
+    mood: 'History',
+    image: '/landmarks/purana_qila.jpg',
+    lat: 28.6094,
+    lng: 77.2438,
+    details: {
+      history: "Mughal Emperor Humayun aur Sher Shah Suri dwara banvaya gaya grand qila.",
+      bestTime: "Sunset, boating aur Light and Sound show ke liye.",
+      tip: "Qile ke background mein lake pe boating karna na bhoolein.",
+      metroRoute: { station: "Supreme Court (Blue)", line: "Blue", exit: "Gate 2", detail: "Wahan se sharing auto milti hai."}
+    }
+  },
+  // *** NEW CATEGORY (BAZAAR) ***
+  {
+    name: "Sarojini Nagar",
+    category: "Bazaar",
+    story: "Cheap trendy clothes! Fashion heaven jahan har brand ki copy saste mein milti hai.",
+    metro: "Sarojini Nagar",
+    icon: MapPin,
+    mood: 'Adventure',
+    image: '/landmarks/sarojini_nagar.jpg',
+    lat: 28.5750,
+    lng: 77.1953,
+    details: {
+      history: "Sabse busy markets mein se ek, students aur fashion enthusiasts ke liye jannat.",
+      bestTime: "Subah jaldi aayein (10-11am) warna pair rakhne ki jagah nahi hogi.",
+      tip: "Dabake bargaining karein, quotes half price se shuru karo!",
+      metroRoute: { station: "Sarojini Nagar (Pink)", line: "Pink", exit: "Gate 2", detail: "Direct market gate out."}
+    }
+  },
+  {
+    name: "Lajpat Nagar",
+    category: "Bazaar",
+    story: "Ethnic wear & household items! Lajawab suits, kurtis aur mehendi stalls ka garh.",
+    metro: "Lajpat Nagar",
+    icon: Activity,
+    mood: 'Solo',
+    image: '/landmarks/lajpat_nagar.jpg',
+    lat: 28.5678,
+    lng: 77.2433,
+    details: {
+      history: "Traditional clothing, fabrics aur street shopping ka ultimate hub.",
+      bestTime: "Dopahar ke time.",
+      tip: "Yahan ke famous Moong Dal Ram Laddu jarur try karein shopping ke beech.",
+      metroRoute: { station: "Lajpat Nagar (Pink/Violet)", line: "Pink/Violet", exit: "Gate 1", detail: "Bazar station ke saamne aur bahar hi hai."}
+    }
+  },
+  {
+    name: "Janpath Market",
+    category: "Bazaar",
+    story: "Handicrafts & souvenirs! Connaught Place ka trendy aur artsy shopping strip.",
+    metro: "Janpath",
+    icon: MapPin,
+    mood: 'Solo',
+    image: '/landmarks/janpath_market.jpg',
+    lat: 28.6256,
+    lng: 77.2185,
+    details: {
+      history: "Tibetan aur Gujarati lanes ke liye famous, purana aur rustic aesthetic clothes.",
+      bestTime: "Sham ko CP ghumne ke sath-sath aayein.",
+      tip: "Handicraft items kharidte waqt thoroughly check karein.",
+      metroRoute: { station: "Janpath (Violet)", line: "Violet", exit: "Gate 2", detail: "Seedha corridor main le jata hai."}
+    }
+  },
+  {
+    name: "Select Citywalk",
+    category: "Bazaar",
+    story: "Premium malls in Saket! DLF aur Citywalk ka hub elite brands ke liye.",
+    metro: "Malviya Nagar",
+    icon: Hotel,
+    mood: 'Modern',
+    image: '/landmarks/select_citywalk.jpg',
+    lat: 28.5285,
+    lng: 77.2183,
+    details: {
+      history: "South Delhi me shopping aur casual meetups ki ultimate premium destination.",
+      bestTime: "Weekends to enjoy events aur courtyard ambience.",
+      tip: "Premium food courts aur bahar street food dono ka maja ek jagah lijiye.",
+      metroRoute: { station: "Malviya Nagar (Yellow)", line: "Yellow", exit: "Gate 3", detail: "Autos / E-rickshaws ready milte hain seedha mall ke liye (10 mins)."}
+    }
   }
 ]
 
@@ -474,30 +668,76 @@ function App() {
   const [activeCategory, setActiveCategory] = useState('Safar');
   const [activeSection, setActiveSection] = useState(null); // 'experience', 'planner', 'vibe'
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowSplash(false);
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, []);
 
   const filteredLandmarks = landmarks.filter(l => l.category === activeCategory);
 
   const toggleSection = (section) => {
-    if (section === 'vibe') {
-      setIsChatOpen(!isChatOpen);
-      return;
-    }
     setActiveSection(activeSection === section ? null : section);
   };
 
   return (
-    <div className="min-h-screen bg-dark text-white font-['Outfit'] selection:bg-indigo-500/30">
+    <div className="min-h-screen bg-dark text-white font-['Outfit'] selection:bg-indigo-500/30 relative">
+      <AnimatePresence>
+        {showSplash && (
+          <motion.div 
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.8, ease: "easeInOut" } }}
+            className="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-[#0a0a1a]"
+          >
+            <motion.div 
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.5 }}
+              className="flex flex-col items-center gap-6"
+            >
+              <div className="relative">
+                <div className="absolute inset-0 bg-indigo-500/30 blur-[40px] rounded-full animate-pulse" />
+                <img 
+                  src="/landmarks/india_gate.png" 
+                  alt="Delhi Splash Icon" 
+                  className="relative w-32 h-32 md:w-40 md:h-40 rounded-full border-2 border-indigo-500 object-cover shadow-[0_0_40px_rgba(99,102,241,0.6)]" 
+                />
+              </div>
+              <div className="text-center mt-4">
+                <h1 className="text-3xl md:text-4xl font-black bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent tracking-tighter mb-3">
+                  DELHI ELITE
+                </h1>
+                <p className="text-indigo-400 font-black uppercase tracking-[0.3em] text-sm md:text-base">
+                  Welcome to AI Guide Delhi Tour
+                </p>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Global Delhi Vibe Background */}
+      <div 
+        className="fixed inset-0 z-[-1] pointer-events-none opacity-5 mix-blend-screen" 
+        style={{ 
+          backgroundImage: "url('/landmarks/india_gate.png')", 
+          backgroundSize: 'cover', 
+          backgroundPosition: 'center', 
+          backgroundRepeat: 'no-repeat' 
+        }} 
+      />
+      
       <AIAssistant landmarks={landmarks} isOpen={isChatOpen} setIsOpen={setIsChatOpen} />
       
       {/* Premium Navbar - Simplified */}
-      <nav className="fixed top-0 w-full z-50 glass py-4 px-6 md:px-12 flex justify-between items-center rounded-b-3xl">
+      <nav className="fixed top-0 w-full z-50 glass py-4 px-6 md:px-12 flex justify-center md:justify-between items-center rounded-b-[2rem] md:rounded-b-3xl">
         <div className="flex items-center gap-2 text-2xl font-black tracking-tighter">
-          <Gem className="text-indigo-400 w-8 h-8" />
+          <img src="/landmarks/india_gate.png" alt="Delhi Elite Icon" className="w-8 h-8 rounded-full border border-indigo-500/50 object-cover shadow-[0_0_15px_rgba(99,102,241,0.4)]" />
           <span className="bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">DELHI ELITE</span>
         </div>
-        <button className="btn-water transition-all hover:scale-105 active:scale-95">
-           App Download
-        </button>
       </nav>
 
       {/* Hero Section with Cinematic Image */}
@@ -553,18 +793,18 @@ function App() {
       </section>
 
       {/* Discovery Bar [NEW] - The Intergalactic Trigger */}
-      <section className="container mx-auto px-6 mb-12">
-        <div className="glass p-2 md:p-3 rounded-[32px] md:rounded-full border-white/10 shadow-2xl flex flex-col md:flex-row items-center justify-around gap-2 max-w-5xl mx-auto">
+      <section className="container mx-auto px-4 md:px-6 mb-12">
+        <div className="glass p-2 md:p-3 rounded-[32px] md:rounded-full border-white/10 shadow-2xl flex flex-wrap md:flex-nowrap flex-row items-center justify-around gap-2 max-w-5xl mx-auto">
           {[
             { id: 'experience', label: 'EXPERIENCE LO', icon: Compass, color: 'bg-indigo-500' },
             { id: 'planner', label: 'SAFARNAMA', icon: MapPin, color: 'bg-emerald-500' },
-            { id: 'vibe', label: 'APNI VIBE', icon: Sparkles, color: 'bg-purple-500' }
+            { id: 'smart-planner', label: 'SMART PLANNER', icon: Sparkles, color: 'bg-purple-500' }
           ].map((bar) => (
             <button
               key={bar.id}
               onClick={() => toggleSection(bar.id)}
               className={`w-full md:w-auto flex items-center justify-center gap-3 px-8 py-5 rounded-[24px] md:rounded-full text-xs font-black uppercase tracking-[0.2em] transition-all duration-500 group relative overflow-hidden ${
-                activeSection === bar.id || (bar.id === 'vibe' && isChatOpen)
+                activeSection === bar.id
                 ? 'text-white' 
                 : 'text-slate-400 hover:text-white'
               }`}
@@ -605,12 +845,13 @@ function App() {
                   {activeCategory === 'Safar' && "Aitihasik Virasat"}
                   {activeCategory === 'Zayka' && "Dilli ka Swad"}
                   {activeCategory === 'Sukun' && "Shanti aur Sukun"}
+                  {activeCategory === 'Bazaar' && "Bazaar-e-Dilli"}
                   {activeCategory === 'Stay' && "Elite Stays"}
                 </h2>
               </div>
 
               {/* Tab Bar */}
-              <div className="flex bg-white/5 p-2 rounded-[28px] border border-white/5 backdrop-blur-xl">
+              <div className="flex flex-wrap md:flex-nowrap justify-center bg-white/5 p-2 rounded-[28px] border border-white/5 backdrop-blur-xl gap-2">
                 {categories.map((cat) => (
                   <button
                     key={cat.id}
@@ -661,39 +902,45 @@ function App() {
             className="py-12 relative scroll-mt-32"
           >
              <div className="container mx-auto px-6">
-                 <div className="grid lg:grid-cols-2 gap-12 items-start">
-                    <AIPlanner />
-                    <div className="space-y-8">
-                       <MiniMap landmarks={landmarks} />
-                       <div className="glass p-6 rounded-[32px] border-emerald-500/20 bg-emerald-500/5">
-                          <div className="flex items-center gap-3 mb-4">
-                            <Sparkles className="w-5 h-5 text-emerald-400" />
-                            <h4 className="text-sm font-black uppercase tracking-tight text-emerald-400">Pro-Explorer Tip</h4>
-                          </div>
-                          <p className="text-xs text-emerald-100/60 leading-relaxed italic">
-                            "Map par kisin bhi marker par click karke dekhein. Humne dilli ke 16 elite spots ko interactive markers mein convert kar diya hai!"
-                          </p>
-                       </div>
-                    </div>
-                 </div>
+                <Safarnama landmarks={landmarks} />
+             </div>
+          </motion.section>
+        )}
+
+        {activeSection === 'smart-planner' && (
+          <motion.section 
+            key="smart-planner"
+            initial={{ opacity: 0, y: 50, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 30, scale: 0.95 }}
+            transition={{ duration: 0.6, ease: "circOut" }}
+            id="smart-planner" 
+            className="py-12 relative scroll-mt-32"
+          >
+             <div className="container mx-auto px-6">
+                <AIPlanner landmarks={landmarks} />
              </div>
           </motion.section>
         )}
       </AnimatePresence>
 
       {/* Footer */}
-      <footer className="py-12 glass mt-32 rounded-t-[50px] border-t border-white/10 text-center">
+      <footer className="py-12 glass mt-32 rounded-t-[50px] border-t border-white/10 text-center flex flex-col items-center">
          <div className="flex items-center gap-2 text-2xl font-black tracking-tighter justify-center mb-6 opacity-60">
-            <Gem className="text-indigo-400 w-8 h-8" />
+            <img src="/landmarks/india_gate.png" alt="Delhi Elite Icon" className="w-8 h-8 rounded-full border border-indigo-500/30 object-cover grayscale brightness-75" />
             <span>DELHI ELITE</span>
          </div>
          <p className="text-slate-500 text-sm mb-4 max-w-xs mx-auto">Crafted for those who don't just want to see Delhi, but want to live it.</p>
          <div className="flex justify-center gap-8 text-xs font-bold text-slate-500 tracking-widest uppercase mb-12">
-            <a href="#" className="hover:text-white transition-all">Instagram</a>
-            <a href="#" className="hover:text-white transition-all">TikTok</a>
-            <a href="#" className="hover:text-white transition-all">Support</a>
+            <a href="https://www.instagram.com/_mishra.ji_18/" target="_blank" rel="noreferrer" className="hover:text-pink-500 transition-all flex items-center gap-1">Instagram</a>
+            <a href="mailto:pmishra2084@gmail.com" className="hover:text-amber-500 transition-all">Support</a>
+            <a href="mailto:pmishra2084@gmail.com" className="hover:text-emerald-500 transition-all">Feedback</a>
          </div>
-         <p className="text-[10px] text-slate-700 font-bold uppercase tracking-widest">&copy; 2026 Delhi Elite. All Rights Reserved.</p>
+         <div className="flex flex-col items-center gap-2">
+            <p className="text-sm text-indigo-400 font-black tracking-widest uppercase">Made by Mishra_ji.. Support Your Love ❤️</p>
+            <p className="text-xs text-slate-400 italic max-w-sm mt-1">"Dilli dilon ki haseen dastaan hai. Ghoomte raho, muskurate raho!" ✨</p>
+            <p className="text-[10px] text-slate-700 font-bold uppercase tracking-widest mt-6">&copy; 2024 Delhi Elite. All Rights Reserved.</p>
+         </div>
       </footer>
     </div>
   )
