@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
 import { Sparkles, Clock, Map, Navigation, RefreshCw, Wallet } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { GoogleGenerativeAI } from "@google/generative-ai"
+// Removed Google SDK import as we're switching to Groq fetch.
 
-const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
+const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY;
 
 const AIPlanner = ({ landmarks = [] }) => {
   const [step, setStep] = useState(1)
@@ -19,11 +19,11 @@ const AIPlanner = ({ landmarks = [] }) => {
     setLoading(true)
     setStep(4)
     
-    if (!GEMINI_API_KEY) {
+    if (!GROQ_API_KEY) {
       setTimeout(() => {
         setPlan({
           title: "Mock Plan (Missing API Key)",
-          description: "Please add your Gemini API Key in .env file.",
+          description: "Please add your Groq API Key in .env file.",
           itinerary: [
              { day: "Day 1", places: ["Red Fort", "India Gate"], activity: "Morning history tour, evening sunset." }
           ]
@@ -35,51 +35,60 @@ const AIPlanner = ({ landmarks = [] }) => {
     }
 
     try {
-      const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
       const availableLandmarks = landmarks.map(l => l.name).join(', ');
 
-      const prompt = `
-        You are an expert Delhi trip planner. 
-        Create a detailed itinerary based on:
-        - Duration: ${formData.days}
-        - Budget: ${formData.budget}
-        - Interests: ${interest}
-        
-        Important Rules:
-        1. You MUST ONLY suggest places from this list of available landmarks: ${availableLandmarks}. Do not suggest any other places for sightseeing.
-        2. If the user selected a short duration like "5-6 Hours", you MUST pick places that are extremely close to each other (paas-paas wale jagah) to minimize travel time. Include realistic timing in activities.
-        3. Match the places to their budget (Medium means decent spend, Backpacker means cheap, Luxury means elite).
-        
-        Provide the response as a raw JSON object (with no markdown block, no \`\`\`json, just pure JSON). The JSON must have this exact structure:
-        {
-          "title": "A catchy title for the plan",
-          "description": "Short upbeat overview in Hinglish",
-          "itinerary": [
+      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${GROQ_API_KEY}`
+        },
+        body: JSON.stringify({
+          model: "llama-3.3-70b-versatile",
+          messages: [
             {
-              "day": "Day 1",
-              "places": ["Exact Name from available landmarks 1", "Exact Name from available landmarks 2"],
-              "activity": "Short engaging description of activities and time."
+              role: "system",
+              content: "You are an expert Delhi trip planner. Always respond with a raw JSON object."
+            },
+            {
+              role: "user",
+              content: `
+                Create a detailed itinerary based on:
+                - Duration: ${formData.days}
+                - Budget: ${formData.budget}
+                - Interests: ${interest}
+                
+                Important Rules:
+                1. You MUST ONLY suggest places from this list of available landmarks: ${availableLandmarks}. Do not suggest any other places for sightseeing.
+                2. If the user selected a short duration like "5-6 Hours", you MUST pick places that are extremely close to each other (paas-paas wale jagah).
+                3. Provide the response as a raw JSON object with this exact structure:
+                {
+                  "title": "A catchy title",
+                  "description": "Short upbeat overview in Hinglish",
+                  "itinerary": [
+                    {
+                      "day": "Day 1",
+                      "places": ["Exact Name from list 1", "Exact Name from list 2"],
+                      "activity": "Short engaging description."
+                    }
+                  ]
+                }
+              `
             }
-          ]
-        }
-      `;
+          ],
+          response_format: { type: "json_object" },
+          temperature: 0.7
+        })
+      });
 
-      const result = await model.generateContent(prompt);
-      let responseText = result.response.text().trim();
+      if (!response.ok) throw new Error("Groq API error");
+      const data = await response.json();
+      let responseText = data.choices[0].message.content.trim();
       
-      // Clean up potential markdown JSON wrapping
-      if (responseText.startsWith('\`\`\`json')) {
-        responseText = responseText.replace(/^\`\`\`json\n?/, '').replace(/\n?\`\`\`$/, '');
-      } else if (responseText.startsWith('\`\`\`')) {
-        responseText = responseText.replace(/^\`\`\`\n?/, '').replace(/\n?\`\`\`$/, '');
-      }
-
       const generatedPlan = JSON.parse(responseText);
       setPlan(generatedPlan);
     } catch (error) {
-      console.error("Gemini Error:", error);
+      console.error("Groq Error:", error);
       setPlan({
         title: "Oops! Error generating plan",
         description: "Kuch problem aayi AI se connect karne mein. Kripya thodi der mein try karein.",

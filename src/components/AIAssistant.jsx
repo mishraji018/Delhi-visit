@@ -26,26 +26,33 @@ export default function AIAssistant() {
     setIsTyping(true);
 
     try {
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${import.meta.env.VITE_GEMINI_API_KEY}`, {
+      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "Authorization": `Bearer ${import.meta.env.VITE_GROQ_API_KEY}`
         },
         body: JSON.stringify({
-          systemInstruction: {
-            parts: [{text: "You are an expert Delhi travel guide. Answer only Delhi-related travel questions — places, food, metro, culture, hidden gems, best times to visit. Keep answers short, friendly, and in Hinglish (mix of Hindi and English)."}]
-          },
-          contents: [...messages, userMessage].map(m => ({
-            role: m.role === 'assistant' ? 'model' : 'user',
-            parts: [{ text: m.content }]
-          }))
+          model: "llama-3.3-70b-versatile",
+          messages: [
+            {
+              role: "system",
+              content: "You are an expert Delhi travel guide. Answer only Delhi-related travel questions — places, food, metro, culture, hidden gems, best times to visit. Keep answers short, friendly, and in Hinglish (mix of Hindi and English)."
+            },
+            ...messages.map(m => ({
+              role: m.role === 'assistant' ? 'assistant' : 'user',
+              content: m.content
+            })),
+            { role: "user", content: input }
+          ],
+          temperature: 0.7
         })
       });
 
       const data = await response.json();
       
-      if (data.candidates && data.candidates.length > 0) {
-        setMessages((prev) => [...prev, { role: "assistant", content: data.candidates[0].content.parts[0].text }]);
+      if (data.choices && data.choices.length > 0) {
+        setMessages((prev) => [...prev, { role: "assistant", content: data.choices[0].message.content }]);
       } else {
         setMessages((prev) => [...prev, { role: "assistant", content: "Arey yaar, kuch samajh nahi aaya. Phir se try karo!" }]);
       }
