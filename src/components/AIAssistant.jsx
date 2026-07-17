@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Sparkles, X, Send } from 'lucide-react';
 
 export default function AIAssistant() {
   const [isOpen, setIsOpen] = useState(false);
@@ -64,67 +65,81 @@ export default function AIAssistant() {
     }
   };
 
-  const floatingBarStyle = {
-    ...styles.floatingBar,
-    boxShadow: isFocused ? '0 0 15px rgba(0, 201, 167, 0.4)' : '0 4px 20px rgba(0,0,0,0.5)',
-    borderColor: isFocused ? '#00c9a7' : '#1f1f3a',
-  };
-
   return (
     <>
-      <div style={styles.spacer} />
+      <div className="pb-24" />
       
       {isOpen && (
-        <div style={styles.modalOverlay} onClick={(e) => { if (e.target === e.currentTarget) setIsOpen(false); }}>
-          <div style={styles.modalContent}>
-            <div style={styles.modalHeader}>
-              <div style={styles.headerLeft}>
-                <span style={styles.headerIcon}>✨</span>
-                <h3 style={styles.headerTitle}>Delhi AI Guide</h3>
+        <div 
+          className="fixed inset-0 bg-black/60 z-[2000] flex flex-col justify-end animate-fade-in backdrop-blur-sm"
+          onClick={(e) => { if (e.target === e.currentTarget) setIsOpen(false); }}
+        >
+          <div className="bg-surface rounded-t-3xl border-t border-white/10 h-[75vh] flex flex-col animate-slide-up w-full max-w-3xl mx-auto shadow-2xl">
+            {/* Header */}
+            <div className="flex justify-between items-center p-5 border-b border-white/10 bg-surface/50 backdrop-blur-md rounded-t-3xl">
+              <div className="flex items-center gap-3">
+                <Sparkles className="w-6 h-6 text-accent drop-shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
+                <h3 className="m-0 text-white text-lg font-bold">Delhi AI Guide</h3>
               </div>
-              <button style={styles.closeBtn} onClick={() => setIsOpen(false)}>✕</button>
+              <button 
+                className="bg-transparent border-none text-slate-400 hover:text-white transition-colors cursor-pointer p-1"
+                onClick={() => setIsOpen(false)}
+              >
+                <X className="w-6 h-6" />
+              </button>
             </div>
             
-            <div style={styles.chatArea}>
+            {/* Chat Area */}
+            <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-4">
               {messages.length === 0 && (
-                <div style={styles.emptyState}>
-                  <p style={styles.emptyTitle}>Kaho, kya dikhau Dilli mein?</p>
-                  <p style={styles.emptySub}>Places, food, routes ya hidden gems...</p>
+                <div className="text-center my-auto">
+                  <p className="text-white text-lg font-semibold mb-2">Kaho, kya dikhau Dilli mein?</p>
+                  <p className="text-slate-400 text-sm m-0">Places, food, routes ya hidden gems...</p>
                 </div>
               )}
               {messages.map((m, i) => (
-                <div key={i} style={m.role === 'user' ? styles.messageUserContainer : styles.messageBotContainer}>
-                  <div style={m.role === 'user' ? styles.messageUser : styles.messageBot}>
+                <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`
+                    px-4 py-3 max-w-[85%] text-[15px] leading-relaxed shadow-sm
+                    ${m.role === 'user' 
+                      ? 'bg-accent text-white rounded-2xl rounded-br-sm font-medium' 
+                      : 'bg-surfaceHighlight border border-white/5 text-slate-100 rounded-2xl rounded-bl-sm'}
+                  `}>
                     {m.content}
                   </div>
                 </div>
               ))}
               {isTyping && (
-                <div style={styles.messageBotContainer}>
-                  <div style={styles.messageBot}>
-                    <span style={styles.typingIndicator}>typing...</span>
+                <div className="flex justify-start">
+                  <div className="bg-surfaceHighlight border border-white/5 text-slate-300 px-4 py-3 rounded-2xl rounded-bl-sm max-w-[80%] text-[15px]">
+                    <span className="italic text-sm animate-pulse">typing...</span>
                   </div>
                 </div>
               )}
               <div ref={messagesEndRef} />
             </div>
 
-            <form style={styles.modalInputArea} onSubmit={handleSend}>
+            {/* Input Area */}
+            <form 
+              className="p-4 border-t border-white/10 flex gap-3 items-center bg-surface/80 backdrop-blur-md"
+              onSubmit={handleSend}
+            >
               <input 
                 type="text" 
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Message Dilli AI Guide..."
-                style={styles.modalInput}
+                className="flex-1 bg-surfaceHighlight border border-white/10 focus:border-accent/50 rounded-full px-5 py-3.5 text-white text-[15px] outline-none transition-all shadow-inner focus:shadow-[0_0_15px_rgba(16,185,129,0.15)]"
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
                 autoFocus
               />
-              <button type="submit" style={styles.modalSendBtn}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="22" y1="2" x2="11" y2="13"></line>
-                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                </svg>
+              <button 
+                type="submit" 
+                disabled={!input.trim()}
+                className="bg-accent hover:bg-emerald-400 disabled:opacity-50 disabled:hover:bg-accent text-white border-none rounded-full w-12 h-12 flex items-center justify-center cursor-pointer transition-all shadow-lg active:scale-95 flex-shrink-0"
+              >
+                <Send className="w-5 h-5 -ml-0.5" />
               </button>
             </form>
           </div>
@@ -132,24 +147,28 @@ export default function AIAssistant() {
       )}
 
       {!isOpen && (
-        <div style={styles.floatingContainer}>
-          <div style={floatingBarStyle} onClick={() => setIsOpen(true)}>
-            <div style={styles.iconContainer}>
-              <span style={styles.glowingIcon}>✨</span>
+        <div className="fixed bottom-6 left-0 right-0 w-full flex justify-center z-[1000] pointer-events-none px-4">
+          <div 
+            className={`
+              glass flex items-center p-2 pl-4 cursor-pointer transition-all duration-300 pointer-events-auto w-full max-w-xl group hover:scale-[1.02]
+              ${isFocused ? 'shadow-[0_0_20px_rgba(16,185,129,0.3)] border-accent/50' : 'hover:shadow-[0_8px_30px_rgba(0,0,0,0.5)] border-white/10'}
+            `}
+            style={{ borderRadius: '9999px' }}
+            onClick={() => setIsOpen(true)}
+          >
+            <div className="mr-3 flex items-center justify-center">
+              <Sparkles className="w-5 h-5 text-accent drop-shadow-[0_0_8px_rgba(16,185,129,0.8)] group-hover:animate-pulse" />
             </div>
             <input 
               type="text"
               placeholder="Delhi ke baare mein kuch bhi pucho..."
-              style={styles.floatingInput}
+              className="flex-1 bg-transparent border-none text-white text-[15px] outline-none cursor-pointer placeholder:text-slate-400"
               onFocus={() => setIsFocused(true)}
               onBlur={() => setIsFocused(false)}
               readOnly
             />
-            <button style={styles.floatingSendBtn}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="22" y1="2" x2="11" y2="13"></line>
-                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-              </svg>
+            <button className="bg-accent/10 hover:bg-accent/20 text-accent border-none flex items-center justify-center p-2.5 rounded-full cursor-pointer transition-colors">
+              <Send className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -157,205 +176,3 @@ export default function AIAssistant() {
     </>
   );
 }
-
-const styles = {
-  spacer: {
-    paddingBottom: '80px', // Prevents blocking content
-  },
-  floatingContainer: {
-    position: 'fixed',
-    bottom: '20px',
-    left: '0',
-    right: '0',
-    width: '100%',
-    display: 'flex',
-    justifyContent: 'center',
-    zIndex: 1000,
-    pointerEvents: 'none',
-  },
-  floatingBar: {
-    backgroundColor: '#12122a',
-    borderRadius: '30px',
-    border: '1px solid #1f1f3a',
-    display: 'flex',
-    alignItems: 'center',
-    padding: '8px 12px 8px 16px',
-    cursor: 'pointer',
-    transition: 'all 0.3s ease',
-    pointerEvents: 'auto',
-    width: '90%',
-    maxWidth: '600px',
-  },
-  iconContainer: {
-    marginRight: '12px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  glowingIcon: {
-    fontSize: '20px',
-    textShadow: '0 0 10px #00c9a7',
-  },
-  floatingInput: {
-    flex: 1,
-    backgroundColor: 'transparent',
-    border: 'none',
-    color: '#fff',
-    fontSize: '15px',
-    outline: 'none',
-    cursor: 'pointer',
-  },
-  floatingSendBtn: {
-    backgroundColor: 'transparent',
-    border: 'none',
-    color: '#00c9a7',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '8px',
-    cursor: 'pointer',
-  },
-  modalOverlay: {
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    zIndex: 2000,
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'flex-end',
-    animation: 'fadeIn 0.2s ease-out',
-  },
-  modalContent: {
-    backgroundColor: '#12122a',
-    borderTopLeftRadius: '24px',
-    borderTopRightRadius: '24px',
-    borderTop: '1px solid #1f1f3a',
-    height: '75vh',
-    display: 'flex',
-    flexDirection: 'column',
-    animation: 'slideUp 0.3s ease-out',
-    maxWidth: '800px',
-    margin: '0 auto',
-    width: '100%',
-  },
-  modalHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: '20px 24px',
-    borderBottom: '1px solid #1f1f3a',
-  },
-  headerLeft: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-  },
-  headerIcon: {
-    fontSize: '24px',
-    textShadow: '0 0 15px #00c9a7',
-  },
-  headerTitle: {
-    margin: 0,
-    color: '#fff',
-    fontSize: '18px',
-    fontWeight: '700',
-  },
-  closeBtn: {
-    backgroundColor: 'transparent',
-    border: 'none',
-    color: '#a0a0bd',
-    fontSize: '20px',
-    cursor: 'pointer',
-  },
-  chatArea: {
-    flex: 1,
-    overflowY: 'auto',
-    padding: '20px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '16px',
-  },
-  emptyState: {
-    textAlign: 'center',
-    marginTop: 'auto',
-    marginBottom: 'auto',
-  },
-  emptyTitle: {
-    color: '#fff',
-    fontSize: '18px',
-    fontWeight: '600',
-    margin: '0 0 8px 0',
-  },
-  emptySub: {
-    color: '#a0a0bd',
-    fontSize: '14px',
-    margin: 0,
-  },
-  messageUserContainer: {
-    display: 'flex',
-    justifyContent: 'flex-end',
-  },
-  messageUser: {
-    backgroundColor: '#00c9a7',
-    color: '#000',
-    padding: '12px 16px',
-    borderRadius: '18px',
-    borderBottomRightRadius: '4px',
-    maxWidth: '80%',
-    fontSize: '15px',
-    fontWeight: '500',
-  },
-  messageBotContainer: {
-    display: 'flex',
-    justifyContent: 'flex-start',
-  },
-  messageBot: {
-    backgroundColor: '#1a1a36',
-    border: '1px solid #2a2a4a',
-    color: '#fff',
-    padding: '12px 16px',
-    borderRadius: '18px',
-    borderBottomLeftRadius: '4px',
-    maxWidth: '80%',
-    fontSize: '15px',
-    lineHeight: '1.4',
-  },
-  typingIndicator: {
-    color: '#a0a0bd',
-    fontStyle: 'italic',
-    fontSize: '14px',
-  },
-  modalInputArea: {
-    padding: '16px 20px',
-    borderTop: '1px solid #1f1f3a',
-    display: 'flex',
-    gap: '12px',
-    alignItems: 'center',
-  },
-  modalInput: {
-    flex: 1,
-    backgroundColor: '#1a1a36',
-    border: '1px solid #2a2a4a',
-    borderRadius: '24px',
-    padding: '14px 20px',
-    color: '#fff',
-    fontSize: '15px',
-    outline: 'none',
-  },
-  modalSendBtn: {
-    backgroundColor: '#00c9a7',
-    color: '#000',
-    border: 'none',
-    borderRadius: '50%',
-    width: '44px',
-    height: '44px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    cursor: 'pointer',
-    transition: 'transform 0.2s',
-  }
-};

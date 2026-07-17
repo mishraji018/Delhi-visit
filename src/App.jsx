@@ -684,7 +684,7 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-dark text-white font-['Outfit'] selection:bg-indigo-500/30 relative">
+    <div className="min-h-screen bg-dark text-slate-200 font-['Noto_Sans'] selection:bg-primary/30 relative overflow-x-hidden">
       <AnimatePresence>
         {showSplash && (
           <motion.div 
@@ -733,10 +733,10 @@ function App() {
       <AIAssistant landmarks={landmarks} isOpen={isChatOpen} setIsOpen={setIsChatOpen} />
       
       {/* Premium Navbar - Simplified */}
-      <nav className="fixed top-0 w-full z-50 glass py-4 px-6 md:px-12 flex justify-center md:justify-between items-center rounded-b-[2rem] md:rounded-b-3xl">
-        <div className="flex items-center gap-2 text-2xl font-black tracking-tighter">
-          <img src="/landmarks/india_gate.png" alt="Delhi Elite Icon" className="w-8 h-8 rounded-full border border-indigo-500/50 object-cover shadow-[0_0_15px_rgba(99,102,241,0.4)]" />
-          <span className="bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">DELHI ELITE</span>
+      <nav className="fixed top-0 w-full z-50 glass py-5 px-6 md:px-12 flex justify-center md:justify-between items-center border-b border-white/5">
+        <div className="flex items-center gap-3 text-2xl font-black tracking-tight">
+          <img src="/landmarks/india_gate.png" alt="Delhi Elite Icon" className="w-10 h-10 rounded-full border border-white/20 object-cover shadow-[0_0_15px_rgba(255,255,255,0.1)]" />
+          <span className="bg-gradient-to-r from-slate-100 to-slate-400 bg-clip-text text-transparent playfair">DELHI ELITE</span>
         </div>
       </nav>
 
@@ -774,17 +774,17 @@ function App() {
             animate={{ opacity: 1, x: 0 }}
             className="order-1 lg:order-2"
           >
-            <div className="inline-block bg-indigo-500/10 border border-indigo-500/20 px-4 py-1 rounded-full mb-6">
-               <p className="text-xs font-black uppercase tracking-[0.2em] text-indigo-400 flex items-center gap-2">
-                 <Sparkles className="w-3 h-3" /> The Experience Guide
+            <div className="inline-block bg-primary/10 border border-primary/20 px-5 py-2 rounded-full mb-8 backdrop-blur-md">
+               <p className="text-[11px] font-bold uppercase tracking-widest text-primary flex items-center gap-2">
+                 <Sparkles className="w-3.5 h-3.5" /> The Experience Guide
                </p>
             </div>
-            <h1 className="text-5xl md:text-7xl font-black leading-[0.9] mb-8">
+            <h1 className="text-5xl md:text-7xl font-black leading-tight mb-8 playfair tracking-tight">
                Delhi sirf ek <br/>
-               <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-white to-slate-500">destination</span> nahi, <br/>
-               Yeh ek <span className="italic text-indigo-400">feeling</span> hai.
+               <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-white to-slate-400">destination</span> nahi, <br/>
+               Yeh ek <span className="italic text-slate-300 font-light">feeling</span> hai.
             </h1>
-            <p className="text-lg text-slate-400 leading-relaxed max-w-lg mb-8">
+            <p className="text-lg text-slate-400 leading-relaxed max-w-lg mb-10 font-medium">
                Purani lists bhool jao. AI planning aur 3D exploration se Delhi ki kahaniyo mein kho jao.
             </p>
             <LiveDashboard />
@@ -793,32 +793,32 @@ function App() {
       </section>
 
       {/* Discovery Bar [NEW] - The Intergalactic Trigger */}
-      <section className="container mx-auto px-4 md:px-6 mb-12">
-        <div className="glass p-2 md:p-3 rounded-[32px] md:rounded-full border-white/10 shadow-2xl flex flex-wrap md:flex-nowrap flex-row items-center justify-around gap-2 max-w-5xl mx-auto">
+      <section className="container mx-auto px-4 md:px-6 mb-16">
+        <div className="glass p-2 md:p-3 rounded-[32px] md:rounded-full flex flex-wrap md:flex-nowrap flex-row items-center justify-around gap-3 max-w-5xl mx-auto relative overflow-hidden">
           {[
-            { id: 'experience', label: 'EXPERIENCE LO', icon: Compass, color: 'bg-indigo-500' },
-            { id: 'planner', label: 'SAFARNAMA', icon: MapPin, color: 'bg-emerald-500' },
-            { id: 'smart-planner', label: 'SMART PLANNER', icon: Sparkles, color: 'bg-purple-500' }
+            { id: 'experience', label: 'EXPERIENCE LO', icon: Compass, color: 'bg-primary' },
+            { id: 'planner', label: 'SAFARNAMA', icon: MapPin, color: 'bg-accent' },
+            { id: 'smart-planner', label: 'SMART PLANNER', icon: Sparkles, color: 'bg-blue-400' }
           ].map((bar) => (
             <button
               key={bar.id}
               onClick={() => toggleSection(bar.id)}
-              className={`w-full md:w-auto flex items-center justify-center gap-3 px-8 py-5 rounded-[24px] md:rounded-full text-xs font-black uppercase tracking-[0.2em] transition-all duration-500 group relative overflow-hidden ${
+              className={`w-full md:w-auto flex items-center justify-center gap-3 px-8 py-5 rounded-[24px] md:rounded-full text-xs font-bold uppercase tracking-widest transition-all duration-500 group relative overflow-hidden ${
                 activeSection === bar.id
                 ? 'text-white' 
                 : 'text-slate-400 hover:text-white'
               }`}
             >
-              <div className={`absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 ${bar.color}`} />
+              <div className={`absolute inset-0 opacity-0 group-hover:opacity-5 transition-opacity duration-500 bg-white`} />
               {activeSection === bar.id && (
                 <motion.div 
                   layoutId="activeTab" 
-                  className={`absolute inset-0 ${bar.color} z-0 shadow-xl shadow-indigo-500/20`}
-                  transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                  className={`absolute inset-0 ${bar.color} z-0`}
+                  transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
                 />
               )}
-              <bar.icon className={`w-4 h-4 z-10 transition-transform group-hover:rotate-12 ${activeSection === bar.id ? 'text-white' : 'text-slate-500 group-hover:text-white'}`} />
-              <span className="z-10">{bar.label}</span>
+              <bar.icon className={`w-4 h-4 z-10 transition-transform group-hover:-translate-y-0.5 ${activeSection === bar.id ? 'text-white' : 'text-slate-400 group-hover:text-white'}`} />
+              <span className="z-10 relative">{bar.label}</span>
             </button>
           ))}
         </div>
@@ -836,12 +836,12 @@ function App() {
             id="experience" 
             className="py-12 px-6 container mx-auto scroll-mt-32"
           >
-            <div className="flex flex-col md:flex-row items-end justify-between gap-8 mb-16">
+            <div className="flex flex-col md:flex-row items-end justify-between gap-8 mb-12">
               <div>
-                <div className="inline-block bg-indigo-500/10 border border-indigo-500/20 px-4 py-1 rounded-full mb-4">
-                   <p className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-400">Dilli ka Safarnama</p>
+                <div className="inline-block bg-primary/10 border border-primary/20 px-5 py-2 rounded-full mb-5">
+                   <p className="text-[11px] font-bold uppercase tracking-widest text-primary">Dilli ka Safarnama</p>
                 </div>
-                <h2 className="text-4xl md:text-5xl font-black">
+                <h2 className="text-4xl md:text-5xl font-black playfair tracking-tight">
                   {activeCategory === 'Safar' && "Aitihasik Virasat"}
                   {activeCategory === 'Zayka' && "Dilli ka Swad"}
                   {activeCategory === 'Sukun' && "Shanti aur Sukun"}
@@ -851,15 +851,15 @@ function App() {
               </div>
 
               {/* Tab Bar */}
-              <div className="flex flex-wrap md:flex-nowrap justify-center bg-white/5 p-2 rounded-[28px] border border-white/5 backdrop-blur-xl gap-2">
+              <div className="flex flex-wrap md:flex-nowrap justify-center glass p-2 rounded-3xl gap-2">
                 {categories.map((cat) => (
                   <button
                     key={cat.id}
                     onClick={() => setActiveCategory(cat.id)}
-                    className={`flex items-center gap-2 px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-widest transition-all duration-500 ${
+                    className={`flex items-center gap-2 px-6 py-3.5 rounded-2xl text-xs font-bold uppercase tracking-widest transition-all duration-300 ${
                       activeCategory === cat.id 
-                        ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20' 
-                        : 'text-slate-500 hover:text-white hover:bg-white/5'
+                        ? 'bg-primary text-white shadow-lg' 
+                        : 'text-slate-400 hover:text-white hover:bg-white/5'
                     }`}
                   >
                     <cat.icon className="w-4 h-4" />

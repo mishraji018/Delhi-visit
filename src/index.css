@@ -1,11 +1,32 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap');
 @import "tailwindcss";
 
+@theme {
+  --color-primary: #3b82f6;
+  --color-accent: #10b981;
+  --color-dark: #0f172a;
+  --color-surface: #1e293b;
+  --color-surface-highlight: #334155;
+  
+  --animate-fade-in: fadeIn 0.4s ease-out forwards;
+  --animate-slide-up: slideUp 0.4s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes slideUp {
+  0% { opacity: 0; transform: translateY(15px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
 @layer base {
   body {
-    @apply bg-[#080d1a] text-slate-100 overflow-x-hidden;
+    @apply bg-dark text-slate-200 overflow-x-hidden antialiased;
     font-family: 'Noto Sans', sans-serif;
-    background-image: linear-gradient(rgba(8, 13, 26, 0.95), rgba(8, 13, 26, 0.95)), url('/hero-bg.png');
+    background-image: linear-gradient(rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.98)), url('/hero-bg.png');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -13,16 +34,21 @@
   
   h1, h2, h3, h4, h5, h6, .playfair {
     font-family: 'Playfair Display', serif;
+    @apply tracking-tight;
   }
 }
 
 @layer components {
   .glass {
-    @apply bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl;
+    @apply bg-white/[0.03] backdrop-blur-2xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.37)] transition-all duration-300;
+  }
+  
+  .glass-hover {
+    @apply hover:bg-white/[0.06] hover:border-white/20 hover:shadow-[0_8px_32px_0_rgba(0,0,0,0.5)] hover:-translate-y-1;
   }
   
   .btn-water {
-    @apply relative overflow-hidden px-8 py-3 rounded-[30%_70%_70%_30%_/_30%_30%_70%_70%] bg-[#4a6aff] text-white font-semibold transition-all duration-500 hover:rounded-full hover:bg-indigo-600 hover:-translate-y-1 shadow-lg shadow-[#4a6aff]/30 active:scale-95 flex items-center gap-2;
+    @apply relative overflow-hidden px-8 py-3 rounded-[30%_70%_70%_30%_/_30%_30%_70%_70%] bg-primary text-white font-semibold transition-all duration-500 hover:rounded-full hover:bg-blue-600 hover:-translate-y-1 shadow-lg shadow-blue-500/30 active:scale-95 flex items-center gap-2;
   }
 }
 

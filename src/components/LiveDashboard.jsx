@@ -20,33 +20,44 @@ const LiveDashboard = () => {
   }, [])
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-      <div className="glass p-4 rounded-2xl flex items-center gap-4">
-        <Cloud className="text-indigo-400 w-8 h-8" />
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-5xl mx-auto px-4 w-full">
+      <div className="glass glass-hover p-5 flex flex-col justify-center items-start gap-3 cursor-default group">
+        <div className="bg-blue-500/10 p-3 rounded-xl group-hover:bg-blue-500/20 transition-colors">
+          <Cloud className="text-primary w-6 h-6" />
+        </div>
         <div>
-          <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest">MAUSAM</p>
-          <p className="text-sm font-bold">{data.weather}</p>
+          <p className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider mb-1">Mausam</p>
+          <p className="text-base font-bold text-slate-100">{data.weather}</p>
         </div>
       </div>
-      <div className="glass p-4 rounded-2xl flex items-center gap-4">
-        <TrainFront className="text-emerald-400 w-8 h-8" />
+      
+      <div className="glass glass-hover p-5 flex flex-col justify-center items-start gap-3 cursor-default group">
+        <div className="bg-emerald-500/10 p-3 rounded-xl group-hover:bg-emerald-500/20 transition-colors">
+          <TrainFront className="text-accent w-6 h-6" />
+        </div>
         <div>
-          <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest">METRO STATUS</p>
-          <p className="text-sm font-bold text-emerald-400">{data.metro}</p>
+          <p className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider mb-1">Metro Status</p>
+          <p className="text-base font-bold text-accent drop-shadow-[0_0_8px_rgba(16,185,129,0.3)]">{data.metro}</p>
         </div>
       </div>
-      <div className="glass p-4 rounded-2xl flex items-center gap-4">
-        <Users className="text-amber-400 w-8 h-8" />
+      
+      <div className="glass glass-hover p-5 flex flex-col justify-center items-start gap-3 cursor-default group">
+        <div className="bg-amber-500/10 p-3 rounded-xl group-hover:bg-amber-500/20 transition-colors">
+          <Users className="text-amber-400 w-6 h-6" />
+        </div>
         <div>
-          <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest">BHEED KITNI HAI</p>
-          <p className="text-sm font-bold">{data.crowd}</p>
+          <p className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider mb-1">Bheed Kitni Hai</p>
+          <p className="text-base font-bold text-slate-100">{data.crowd}</p>
         </div>
       </div>
-      <div className="glass p-4 rounded-2xl flex items-center gap-4">
-        <Clock className="text-indigo-400 w-8 h-8" />
+      
+      <div className="glass glass-hover p-5 flex flex-col justify-center items-start gap-3 cursor-default group">
+        <div className="bg-indigo-500/10 p-3 rounded-xl group-hover:bg-indigo-500/20 transition-colors">
+          <Clock className="text-indigo-400 w-6 h-6" />
+        </div>
         <div>
-          <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest">ABHI KA WAQT</p>
-          <p className="text-sm font-bold">{data.time}</p>
+          <p className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider mb-1">Abhi Ka Waqt</p>
+          <p className="text-base font-bold text-slate-100 tabular-nums">{data.time}</p>
         </div>
       </div>
     </div>
